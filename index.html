@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nuit de l'Info 2025 - Protocol Omega</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@600;900&family=VT323&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+    <style>
+        /* --- GLOBAL SETTINGS --- */
+        * { box-sizing: border-box; }
+        
+        body {
+            margin: 0; padding: 0;
+            background-color: #030304;
+            height: 100vh; width: 100vw;
+            overflow: hidden;
+            font-family: 'Share Tech Mono', monospace;
+        }
+
+        /* --- OVERLAYS --- */
+        #game-canvas {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 9999; pointer-events: none; display: none;
+        }
+
+        #transition-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #000; z-index: 10000;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            opacity: 0; pointer-events: none;
+            color: #fff;
+        }
+
+        .overlay-text {
+            font-family: 'Orbitron'; font-size: 5rem; color: #00ffaa;
+            text-shadow: 0 0 30px #00ffaa;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        #score-board {
+            position: fixed; bottom: 20px; right: 30px;
+            font-family: 'Orbitron'; font-size: 3rem; color: rgba(255,255,255,0.2);
+            z-index: 9998; display: none;
+        }
+
+        /* --- STAGE 1 STYLES (Midnight OS) --- */
+        #stage-1 {
+            width: 100%; height: 100%;
+            display: flex; flex-direction: column;
+            background: radial-gradient(circle at center, #0f1016 0%, #000 100%);
+            color: #cfd6e6;
+            padding: 2vh 4vw;
+            transition: opacity 1s;
+        }
+
+        .s1-header { display: flex; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 1vh; }
+        .s1-logo { font-family: 'Orbitron'; color: #00ffaa; font-size: 1.5rem; letter-spacing: 2px; }
+        
+        .s1-hero { text-align: center; padding: 4vh 0; }
+        .s1-title { font-family: 'Orbitron'; font-size: 4rem; color: #fff; text-shadow: 0 0 20px rgba(0,255,170,0.2); margin: 0; }
+        
+        .s1-riddle {
+            display: inline-block; margin-top: 2vh; padding: 10px 30px;
+            border: 1px solid #00f3ff; background: rgba(0, 243, 255, 0.05);
+            font-size: 1.2rem; color: #aaa;
+        }
+
+        .s1-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;
+            flex-grow: 1; margin-top: 2vh;
+        }
+        .s1-card {
+            background: rgba(20, 22, 28, 0.6); border: 1px solid rgba(255,255,255,0.05);
+            padding: 20px; border-radius: 8px; display: flex; flex-direction: column; justify-content: center;
+        }
+        .s1-card h3 { color: #00f3ff; margin: 0 0 10px 0; }
+        .s1-card p { color: #777; margin: 0; }
+
+
+        /* --- STAGE 2 STYLES (The Data Center) --- */
+        #stage-2 {
+            width: 100%; height: 100%;
+            display: none; /* Hidden Initially */
+            flex-direction: column;
+            background-color: #050505;
+            color: #33ff00;
+            font-family: 'VT323', monospace;
+            padding: 20px 40px;
+            font-size: 1.2rem;
+            text-shadow: 0 0 5px #33ff00;
+        }
+
+        /* Firewall Bar */
+        .firewall-container {
+            width: 100%; border: 2px solid #33ff00; padding: 5px; margin-bottom: 20px;
+            display: flex; justify-content: space-between;
+        }
+        .firewall-bar {
+            width: 100%; height: 20px; background: repeating-linear-gradient(45deg, #33ff00, #33ff00 10px, #000 10px, #000 20px);
+            transition: width 0.3s;
+        }
+
+        /* Server Racks Layout */
+        .server-room {
+            display: flex; justify-content: space-between; height: 100%; gap: 20px;
+        }
+        
+        .server-rack {
+            border: 1px dashed #004400;
+            padding: 10px;
+            width: 30%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            background: rgba(0, 50, 0, 0.2);
+        }
+
+        .rack-title { text-align: center; border-bottom: 1px solid #33ff00; margin-bottom: 10px; color: #fff; }
+
+        .data-block {
+            background: #001100; border: 1px solid #005500; padding: 10px; text-align: center;
+            cursor: default; transition: 0.2s;
+        }
+
+        .s2-riddle {
+            margin-top: 20px; text-align: center; border-top: 1px solid #33ff00; padding-top: 10px; font-size: 1.5rem;
+        }
+
+        /* --- FX CLASSES --- */
+        .glitch-target { color: #00f3ff !important; text-shadow: 2px 0 #fff; animation: glitch 0.2s infinite; }
+        .terminal-target { color: #000 !important; background: #33ff00 !important; box-shadow: 0 0 15px #33ff00; animation: blink 0.2s infinite; }
+        
+        @keyframes glitch { 0% {transform:translate(0);} 20% {transform:translate(-2px,2px);} 100% {transform:translate(0);} }
+        
+        .edible { position: relative; }
+    </style>
+</head>
+<body>
+
+    <div id="score-board">0</div>
+    <canvas id="game-canvas"></canvas>
+
+    <div id="transition-overlay">
+        <div class="overlay-text" id="overlay-title">STAGE 1 COMPLETE</div>
+        <div id="overlay-sub" style="color:#aaa; font-size:1.5rem;">ACCESSING ROOT SERVERS...</div>
+    </div>
+
+    <div id="stage-1">
+        <header class="s1-header edible">
+            <div class="s1-logo">MIDNIGHT_OS</div>
+            <nav style="color:#555">STATUS: <span style="color:#00ffaa">LOCKED</span></nav>
+        </header>
+
+        <div class="s1-hero">
+            <h1 class="s1-title edible">NUIT DE L'INFO</h1>
+            <div class="s1-riddle edible">
+                <span style="color:#fff;">[SECURITY QUESTION]</span><br>
+                Riddle: <span style="color:#00f3ff; font-weight:bold;">What does the snake say?</span>
+            </div>
+        </div>
+
+        <div class="s1-grid">
+            <div class="s1-card edible"><h3>DATA_01</h3><p>Accessing mainframe...</p></div>
+            <div class="s1-card edible"><h3>DATA_02</h3><p>Ecological algorithm running.</p></div>
+            <div class="s1-card edible"><h3>DATA_03</h3><p>Insomnia levels critical.</p></div>
+            <div class="s1-card edible"><h3>DATA_04</h3><p>Deploying production build.</p></div>
+            <div class="s1-card edible"><h3>DATA_05</h3><p>Git repository conflict.</p></div>
+            <div class="s1-card edible"><h3>DATA_06</h3><p>Pizza delivery imminent.</p></div>
+        </div>
+    </div>
+
+    <div id="stage-2">
+        <div class="firewall-container">
+            <span>FIREWALL INTEGRITY:</span>
+            <div style="width: 70%; background: #001100; border: 1px solid #004400;">
+                <div class="firewall-bar" id="fw-bar"></div>
+            </div>
+            <span id="fw-percent">100%</span>
+        </div>
+
+        <div class="server-room">
+            <div class="server-rack">
+                <div class="rack-title">SERVER_ALPHA</div>
+                <div class="data-block edible">[ 0x4F_A2 ]</div>
+                <div class="data-block edible">[ 0xB3_C1 ]</div>
+                <div class="data-block edible">[ 0xD9_E4 ]</div>
+                <div class="data-block edible">[ 0x11_00 ]</div>
+                <div class="data-block edible">[ 0xFF_AA ]</div>
+                <div class="data-block edible">[ 0x88_4B ]</div>
+                <div class="data-block edible">[ 0x7C_33 ]</div>
+                <div class="data-block edible">[ 0x2A_9D ]</div>
+            </div>
+            <div class="server-rack">
+                <div class="rack-title">SERVER_BETA</div>
+                <div class="data-block edible">sys_root.dll</div>
+                <div class="data-block edible">kernel_32.exe</div>
+                <div class="data-block edible">boot_loader</div>
+                <div class="data-block edible">shadow_file</div>
+                <div class="data-block edible">config.ini</div>
+                <div class="data-block edible">auth_token</div>
+                <div class="data-block edible">user_db.sql</div>
+                <div class="data-block edible">net_log.txt</div>
+            </div>
+            <div class="server-rack">
+                <div class="rack-title">SERVER_OMEGA</div>
+                <div class="data-block edible">{ encryption }</div>
+                <div class="data-block edible">{ firewall }</div>
+                <div class="data-block edible">{ proxy_ip }</div>
+                <div class="data-block edible">{ node_js }</div>
+                <div class="data-block edible">{ react_v }</div>
+                <div class="data-block edible">{ port_80 }</div>
+                <div class="data-block edible">{ ssh_key }</div>
+                <div class="data-block edible">{ sudo_su }</div>
+            </div>
+        </div>
+
+        <div class="s2-riddle edible">
+            COMMAND REQUIRED: Type <span style="color:#fff; font-weight:bold;">"SNAKE"</span> to inject the payload.
+        </div>
+    </div>
+
+    <script>
+        // --- CONFIG ---
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+        const scoreBoard = document.getElementById('score-board');
+        
+        // UI Refs
+        const stage1 = document.getElementById('stage-1');
+        const stage2 = document.getElementById('stage-2');
+        const overlay = document.getElementById('transition-overlay');
+        const fwBar = document.getElementById('fw-bar');
+        const fwText = document.getElementById('fw-percent');
+
+        let width, height;
+        const resize = () => { width = canvas.width = window.innerWidth; height = canvas.height = window.innerHeight; };
+        window.addEventListener('resize', resize);
+        resize();
+
+        // --- GAME VARIABLES ---
+        let currentStage = 1; 
+        let gameActive = false;
+        let score = 0;
+        
+        // Snake Props
+        const snake = {
+            x: 0, y: 0, vx: 0, vy: 0,
+            trail: [], tailLen: 20, speed: 6, radius: 10,
+            colorHead: '#fff', colorGlow: '#00f3ff'
+        };
+
+        let particles = [];
+        let targets = []; 
+        let currentTarget = null;
+        let totalStage2Targets = 0;
+        let stage2Eaten = 0;
+
+        // --- INPUT HANDLING ---
+        let keyBuffer = [];
+
+        window.addEventListener('keydown', (e) => {
+            const key = e.key.toLowerCase();
+            const now = Date.now();
+            
+            // BUFFER
+            keyBuffer.push({ key: key, time: now });
+            keyBuffer = keyBuffer.filter(k => now - k.time < 2000);
+            const typed = keyBuffer.map(k => k.key).join('');
+
+            // TRIGGER CHECK
+            if (!gameActive) {
+                if (currentStage === 1 && typed.includes('sss')) {
+                    keyBuffer = []; startGame();
+                }
+                if (currentStage === 2 && typed.includes('snake')) {
+                    keyBuffer = []; startGame();
+                }
+            }
+
+            // CONTROLS
+            if (!gameActive) return;
+            if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key)) e.preventDefault();
+
+            if (e.key === "ArrowUp" && snake.vy === 0) { snake.vx = 0; snake.vy = -snake.speed; }
+            if (e.key === "ArrowDown" && snake.vy === 0) { snake.vx = 0; snake.vy = snake.speed; }
+            if (e.key === "ArrowLeft" && snake.vx === 0) { snake.vx = -snake.speed; snake.vy = 0; }
+            if (e.key === "ArrowRight" && snake.vx === 0) { snake.vx = snake.speed; snake.vy = 0; }
+        });
+
+        // --- GAME LOGIC ---
+        function startGame() {
+            gameActive = true;
+            canvas.style.display = 'block';
+            scoreBoard.style.display = 'block';
+            
+            if(currentStage === 1) {
+                snake.colorHead = '#fff';
+                snake.colorGlow = '#00f3ff'; // Cyan
+                snake.speed = 6;
+                snake.radius = 12;
+            } else {
+                snake.colorHead = '#000';
+                snake.colorGlow = '#33ff00'; // Matrix Green
+                snake.speed = 8; // Faster
+                snake.radius = 10;
+            }
+
+            snake.x = width / 2; snake.y = height / 2;
+            snake.vx = snake.speed; snake.vy = 0;
+            snake.trail = [];
+
+            // COLLECT TARGETS
+            targets = [];
+            let selector = currentStage === 1 ? '#stage-1 .edible' : '#stage-2 .edible';
+            
+            document.querySelectorAll(selector).forEach(el => {
+                if(currentStage === 1 && el.classList.contains('s1-card')) {
+                    targets.push({ node: el.querySelector('h3'), active: true });
+                    targets.push({ node: el.querySelector('p'), active: true });
+                } else {
+                    targets.push({ node: el, active: true });
+                }
+            });
+
+            if(currentStage === 2) {
+                totalStage2Targets = targets.length;
+                stage2Eaten = 0;
+                updateFirewall();
+            }
+
+            spawnTarget();
+            requestAnimationFrame(gameLoop);
+        }
+
+        function spawnTarget() {
+            const available = targets.filter(t => t.active);
+            
+            if (available.length > 0) {
+                currentTarget = available[Math.floor(Math.random() * available.length)];
+                
+                if(currentStage === 1) currentTarget.node.classList.add('glitch-target');
+                else currentTarget.node.classList.add('terminal-target');
+
+            } else {
+                endGame(true);
+            }
+        }
+
+        function updateFirewall() {
+            const remaining = totalStage2Targets - stage2Eaten;
+            const percent = Math.floor((remaining / totalStage2Targets) * 100);
+            fwBar.style.width = percent + "%";
+            fwText.innerText = percent + "%";
+        }
+
+        function endGame(victory) {
+            gameActive = false;
+            canvas.style.display = 'none';
+            
+            if(currentStage === 1 && victory) {
+                transitionToStage2();
+            } else if (currentStage === 2 && victory) {
+                // VICTORY SCREEN
+                const title = document.getElementById('overlay-title');
+                const sub = document.getElementById('overlay-sub');
+                title.innerText = "SYSTEM PWNED";
+                title.style.color = "#33ff00";
+                sub.innerText = "ALL DATA BLOCKS CONSUMED.";
+                
+                overlay.style.opacity = 1;
+                overlay.style.pointerEvents = 'all';
+                setTimeout(() => location.reload(), 5000);
+            }
+        }
+
+        function transitionToStage2() {
+            overlay.style.opacity = 1;
+            overlay.style.pointerEvents = 'all';
+            stage1.style.display = 'none';
+
+            setTimeout(() => {
+                overlay.style.opacity = 0;
+                overlay.style.pointerEvents = 'none';
+                
+                stage2.style.display = 'flex';
+                currentStage = 2;
+                // Important: Recalculate size
+                resize();
+            }, 3000);
+        }
+
+        // --- LOOP ---
+        function gameLoop() {
+            if (!gameActive) return;
+            ctx.clearRect(0, 0, width, height);
+
+            updateSnake();
+            drawSnake();
+            checkCollisions();
+            updateParticles();
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        function updateSnake() {
+            snake.x += snake.vx; snake.y += snake.vy;
+            if(snake.x < 0) snake.x = width; if(snake.x > width) snake.x = 0;
+            if(snake.y < 0) snake.y = height; if(snake.y > height) snake.y = 0;
+
+            snake.trail.push({x: snake.x, y: snake.y});
+            const max = snake.tailLen + (score / 50);
+            if(snake.trail.length > max) snake.trail.shift();
+        }
+
+        function drawSnake() {
+            for(let i=0; i<snake.trail.length; i++) {
+                const p = snake.trail[i];
+                const alpha = i/snake.trail.length;
+                const size = snake.radius * alpha;
+                ctx.beginPath();
+                ctx.fillStyle = snake.colorGlow;
+                ctx.globalAlpha = alpha;
+                ctx.arc(p.x, p.y, size, 0, Math.PI*2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+            ctx.beginPath();
+            ctx.fillStyle = snake.colorHead;
+            ctx.shadowBlur = 15;
+            ctx.shadowColor = snake.colorGlow;
+            ctx.arc(snake.x, snake.y, snake.radius, 0, Math.PI*2);
+            ctx.fill();
+            ctx.shadowBlur = 0;
+        }
+
+        function checkCollisions() {
+            if(!currentTarget) return;
+            const rect = currentTarget.node.getBoundingClientRect();
+            // Tighter padding for Stage 2 because items are closer
+            const padding = currentStage === 2 ? 15 : 30;
+
+            if (snake.x > rect.left - padding && snake.x < rect.right + padding &&
+                snake.y > rect.top - padding && snake.y < rect.bottom + padding) {
+                
+                handleEat(rect.left + rect.width/2, rect.top + rect.height/2);
+            }
+        }
+
+        function handleEat(x, y) {
+            score += 100;
+            scoreBoard.innerText = score;
+            spawnParticles(x, y);
+
+            if(currentStage === 2) {
+                stage2Eaten++;
+                updateFirewall();
+            }
+
+            const node = currentTarget.node;
+            node.classList.remove('glitch-target', 'terminal-target');
+            
+            gsap.to(node, {
+                duration: 0.4, scale: 1.5, opacity: 0,
+                color: snake.colorGlow, filter: "blur(5px)",
+                x: (Math.random()-0.5)*30,
+                onComplete: () => { node.style.visibility = 'hidden'; }
+            });
+
+            currentTarget.active = false;
+            spawnTarget();
+        }
+
+        function spawnParticles(x, y) {
+            // Stage 2: Binary Particles
+            const count = currentStage === 2 ? 8 : 12;
+            for(let i=0; i<count; i++) {
+                particles.push({
+                    x: x, y: y,
+                    vx: (Math.random()-0.5)*12, vy: (Math.random()-0.5)*12,
+                    life: 1, 
+                    color: snake.colorGlow,
+                    // Random 0 or 1 for Stage 2
+                    text: currentStage === 2 ? (Math.random()>0.5 ? "1" : "0") : null 
+                });
+            }
+        }
+
+        function updateParticles() {
+            for(let i=particles.length-1; i>=0; i--) {
+                let p = particles[i];
+                p.x += p.vx; p.y += p.vy;
+                p.life -= 0.05;
+                
+                ctx.globalAlpha = p.life;
+                ctx.fillStyle = p.color;
+                
+                if(p.text) {
+                    // Draw Text Particle (Stage 2)
+                    ctx.font = "16px monospace";
+                    ctx.fillText(p.text, p.x, p.y);
+                } else {
+                    // Draw Circle Particle (Stage 1)
+                    ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, Math.PI*2); ctx.fill();
+                }
+                
+                ctx.globalAlpha = 1;
+                if(p.life <= 0) particles.splice(i, 1);
+            }
+        }
+    </script>
+</body>
+</html>
